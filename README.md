@@ -1,4 +1,3 @@
-<<<<<<< HEAD
 # MediCore HMS – Hospital Management System
 
 ## Quick Start
