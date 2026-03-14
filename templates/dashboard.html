@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – MediCore{% endblock %}
+{% block page_title %}Admin Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="stat-card bg-blue">
+      <i class="bi bi-person-heart stat-icon"></i>
+      <p>Total Patients</p><h3>{{ total_patients }}</h3>
+      <div class="stat-trend"><i class="bi bi-arrow-up-short"></i> All time</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card bg-teal">
+      <i class="bi bi-building stat-icon"></i>
+      <p>Occupied Beds</p><h3>{{ occupied_beds }}</h3>
+      <div class="stat-trend">Active occupancy</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card bg-green">
+      <i class="bi bi-calendar-plus stat-icon"></i>
+      <p>Admissions Today</p><h3>{{ today_admissions }}</h3>
+      <div class="stat-trend">New today</div>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card bg-orange">
+      <i class="bi bi-check2-circle stat-icon"></i>
+      <p>Completed Today</p><h3>{{ today_completed }}</h3>
+      <div class="stat-trend">Discharges</div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6">
+    <div class="stat-card bg-purple">
+      <i class="bi bi-people stat-icon"></i>
+      <p>System Users</p><h3>{{ total_users }}</h3>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card bg-rose">
+      <i class="bi bi-lightning-charge stat-icon"></i>
+      <p>Critical Emergency</p><h3>{{ critical_count }}</h3>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card bg-sky">
+      <i class="bi bi-activity stat-icon"></i>
+      <p>Pending Lab Tests</p><h3>{{ pending_tests }}</h3>
+    </div>
+  </div>
+  <div class="col-md-3 col-6">
+    <div class="stat-card bg-amber">
+      <i class="bi bi-capsule stat-icon"></i>
+      <p>Active Staff</p><h3>{{ role_counts.values()|sum }}</h3>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="card-icon" style="background:rgba(37,99,235,0.1);color:#2563eb;"><i class="bi bi-graph-up"></i></div>
+          Revenue – Last 7 Days
+        </div>
+        <span class="badge" style="background:rgba(37,99,235,0.1);color:#2563eb;">₹ Thousands</span>
+      </div>
+      <div class="card-body">
+        <canvas id="revenueChart" height="95"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card" style="height:100%;">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div class="card-icon" style="background:rgba(109,40,217,0.1);color:#6d28d9;"><i class="bi bi-pie-chart"></i></div>
+          Staff by Role
+        </div>
+      </div>
+      <div class="card-body">
+        <canvas id="rolesChart" height="140"></canvas>
+        <div class="mt-3" style="display:flex;flex-direction:column;gap:6px;">
+          {% set colors = ['#7c3aed','#0891b2','#059669','#d97706','#dc2626'] %}
+          {% for role, count in role_counts.items() %}
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:7px;">
+              <div style="width:8px;height:8px;border-radius:50%;background:{{ colors[loop.index0 % 5] }};"></div>
+              <span style="font-size:0.8rem;color:var(--text-2);text-transform:capitalize;">{{ role }}</span>
+            </div>
+            <span class="badge role-badge-pill rb-{{ role }}">{{ count }}</span>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+new Chart(document.getElementById('revenueChart'), {
+  type: 'line',
+  data: {
+    labels: {{ revenue_labels | tojson }},
+    datasets: [{ label: 'Revenue (₹K)', data: {{ revenue_data | tojson }},
+      borderColor: '#2563eb', backgroundColor: 'rgba(37,99,235,0.07)',
+      tension: 0.4, fill: true, pointBackgroundColor: '#2563eb', pointRadius: 4,
+      pointHoverRadius: 6, borderWidth: 2.5 }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } },
+    scales: {
+      y: { beginAtZero: true, grid: { color: '#f1f5f9' }, ticks: { font: { size: 11 }, color: '#94a3b8' } },
+      x: { grid: { display: false }, ticks: { font: { size: 11 }, color: '#94a3b8' } }
+    }
+  }
+});
+new Chart(document.getElementById('rolesChart'), {
+  type: 'doughnut',
+  data: {
+    labels: {{ role_counts.keys() | list | tojson }},
+    datasets: [{ data: {{ role_counts.values() | list | tojson }},
+      backgroundColor: ['#7c3aed','#0891b2','#059669','#d97706','#dc2626'],
+      borderWidth: 0, hoverOffset: 4 }]
+  },
+  options: { responsive: true, plugins: { legend: { display: false } }, cutout: '68%' }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Emergency – MediCore{% endblock %}
+{% block page_title %}Emergency{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-3 col-6"><div class="stat-card bg-rose"><i class="bi bi-heart-pulse stat-icon"></i><p>Critical (Red)</p><h3>{{ critical_count }}</h3></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card bg-orange"><i class="bi bi-exclamation-triangle stat-icon"></i><p>Urgent (Orange)</p><h3>{{ urgent_count }}</h3></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card bg-green"><i class="bi bi-check-circle stat-icon"></i><p>Stable</p><h3>{{ stable_count }}</h3></div></div>
+  <div class="col-md-3 col-6"><div class="stat-card bg-teal"><i class="bi bi-door-open stat-icon"></i><p>Discharged Today</p><h3>{{ discharged_today }}</h3></div></div>
+</div>
+
+<div class="page-header">
+  <div class="page-header-left">
+    <h5>Emergency Cases</h5>
+    <p>Active emergency and triage management</p>
+  </div>
+  <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#emergModal">
+    <i class="bi bi-plus me-1"></i>Register Case
+  </button>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="card-icon" style="background:rgba(190,18,60,0.1);color:#be123c;"><i class="bi bi-lightning-charge"></i></div>
+      All Emergency Cases
+    </div>
+    <span style="font-size:0.8rem;color:var(--text-3);">{{ emergency_cases|length }} cases</span>
+  </div>
+  <div class="table-wrap">
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>Case ID</th><th>Patient</th><th>Age/Gender</th><th>Condition</th><th>Priority</th><th>Arrival</th><th>Doctor</th><th>Status</th><th>Notes</th></tr></thead>
+        <tbody>
+        {% for c in emergency_cases %}
+        <tr>
+          <td><code>{{ c.case_id }}</code></td>
+          <td style="font-weight:600;">{{ c.patient_name }}</td>
+          <td>{{ c.age_gender or '–' }}</td>
+          <td>{{ c.condition or '–' }}</td>
+          <td>
+            {% if c.priority == 'Red' %}<span class="badge" style="background:rgba(220,38,38,0.1);color:#dc2626;">● Critical</span>
+            {% elif c.priority == 'Orange' %}<span class="badge" style="background:rgba(234,88,12,0.1);color:#ea580c;">● Urgent</span>
+            {% elif c.priority == 'Yellow' %}<span class="badge" style="background:rgba(234,179,8,0.1);color:#ca8a04;">● Semi-Urgent</span>
+            {% else %}<span class="badge" style="background:rgba(22,163,74,0.1);color:#16a34a;">● Stable</span>{% endif %}
+          </td>
+          <td><span style="font-size:0.8rem;color:var(--text-2);">{{ c.arrival_time or '–' }}</span></td>
+          <td>{{ c.doctor or '–' }}</td>
+          <td><span class="badge badge-process">{{ c.current_status or '–' }}</span></td>
+          <td style="max-width:120px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="{{ c.notes }}"><span style="font-size:0.8rem;color:var(--text-2);">{{ c.notes or '–' }}</span></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="9"><div class="empty-state"><i class="bi bi-lightning-charge"></i><p>No emergency cases.</p></div></td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="modal fade" id="emergModal" tabindex="-1">
+  <div class="modal-dialog modal-lg"><div class="modal-content">
+    <div class="modal-header" style="border-top: 3px solid #dc2626;">
+      <h6 class="modal-title"><i class="bi bi-lightning-charge me-2" style="color:#dc2626;"></i>Register Emergency Case</h6>
+      <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+    </div>
+    <form method="post">
+      <div class="modal-body">
+        <div class="row g-3">
+          <div class="col-4"><label class="form-label">Case ID *</label><input type="text" name="case_id" class="form-control" placeholder="EM001" required></div>
+          <div class="col-8"><label class="form-label">Patient Name *</label><input type="text" name="patient_name" class="form-control" required></div>
+          <div class="col-4"><label class="form-label">Age / Gender</label><input type="text" name="age_gender" class="form-control" placeholder="35M / 22F"></div>
+          <div class="col-4"><label class="form-label">Priority *</label>
+            <select name="priority" class="form-select" required>
+              <option value="Red">🔴 Red – Critical</option>
+              <option value="Orange">🟠 Orange – Urgent</option>
+              <option value="Yellow">🟡 Yellow – Semi-Urgent</option>
+              <option value="Green">🟢 Green – Stable</option>
+            </select>
+          </div>
+          <div class="col-4"><label class="form-label">Arrival Time</label><input type="datetime-local" name="arrival_time" class="form-control"></div>
+          <div class="col-8"><label class="form-label">Condition / Diagnosis</label><input type="text" name="condition" class="form-control" placeholder="Chest pain, Fracture, Burns..."></div>
+          <div class="col-4"><label class="form-label">Attending Doctor</label><input type="text" name="doctor" class="form-control"></div>
+          <div class="col-6"><label class="form-label">Current Status</label>
+            <select name="current_status" class="form-select">
+              <option>Under evaluation</option><option>In treatment</option><option>Stable</option><option>Critical</option><option>Transferred</option><option>Discharged</option>
+            </select>
+          </div>
+          <div class="col-12"><label class="form-label">Notes</label><textarea name="notes" class="form-control" rows="2" placeholder="Additional clinical notes..."></textarea></div>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button><button type="submit" class="btn btn-danger btn-sm"><i class="bi bi-save me-1"></i>Register Case</button></div>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

@@ -1,0 +1,69 @@
+{% extends "base.html" %}
+{% block title %}Doctor Dashboard – MediCore{% endblock %}
+{% block page_title %}My Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat-card bg-blue"><i class="bi bi-person-heart stat-icon"></i><p>My Patients</p><h3>{{ my_patients|length }}</h3></div></div>
+  <div class="col-md-4"><div class="stat-card bg-teal"><i class="bi bi-calendar-check stat-icon"></i><p>Upcoming Appointments</p><h3>{{ my_appointments|length }}</h3></div></div>
+  <div class="col-md-4"><div class="stat-card bg-orange"><i class="bi bi-activity stat-icon"></i><p>Lab Tests Ordered</p><h3>{{ my_lab_tests|length }}</h3></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px;"><div class="card-icon" style="background:rgba(29,78,216,0.1);color:#1d4ed8;"><i class="bi bi-person-heart"></i></div>My Active Patients</div>
+      </div>
+      <div class="table-wrap">
+        {% if my_patients %}
+        <div class="table-responsive"><table class="table">
+          <thead><tr><th>ID</th><th>Name</th><th>Age/Gender</th><th>Department</th><th>Status</th></tr></thead>
+          <tbody>{% for p in my_patients %}<tr>
+            <td><code>{{ p.id }}</code></td><td style="font-weight:600;">{{ p.name }}</td>
+            <td>{{ p.age or '–' }}/{{ p.gender or '–' }}</td><td>{{ p.department or '–' }}</td>
+            <td><span class="badge badge-admitted">{{ p.status }}</span></td>
+          </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<div class="empty-state"><i class="bi bi-person-slash"></i><p>No active patients assigned</p></div>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="card">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px;"><div class="card-icon" style="background:rgba(21,128,61,0.1);color:#15803d;"><i class="bi bi-calendar-check"></i></div>Upcoming Appointments</div>
+      </div>
+      <div class="table-wrap">
+        {% if my_appointments %}
+        <div class="table-responsive"><table class="table">
+          <thead><tr><th>Patient</th><th>Date</th><th>Time</th><th>Type</th><th>Status</th></tr></thead>
+          <tbody>{% for a in my_appointments %}<tr>
+            <td style="font-weight:600;">{{ a.patient }}</td><td>{{ a.date }}</td><td>{{ a.time }}</td><td>{{ a.type }}</td>
+            <td>{% if a.status == 'Scheduled' %}<span class="badge badge-scheduled">Scheduled</span>{% elif a.status == 'Completed' %}<span class="badge badge-completed">Completed</span>{% else %}<span class="badge badge-cancelled">{{ a.status }}</span>{% endif %}</td>
+          </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<div class="empty-state"><i class="bi bi-calendar-x"></i><p>No upcoming appointments</p></div>{% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-12">
+    <div class="card">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px;"><div class="card-icon" style="background:rgba(217,119,6,0.1);color:#d97706;"><i class="bi bi-activity"></i></div>Lab Reports for My Patients</div>
+      </div>
+      <div class="table-wrap">
+        {% if my_lab_tests %}
+        <div class="table-responsive"><table class="table">
+          <thead><tr><th>Test ID</th><th>Patient</th><th>Test Name</th><th>Requested</th><th>Result</th><th>Status</th></tr></thead>
+          <tbody>{% for t in my_lab_tests %}<tr>
+            <td><code>{{ t.test_id }}</code></td><td style="font-weight:600;">{{ t.patient }}</td><td>{{ t.test_name }}</td><td>{{ t.requested_date }}</td>
+            <td>{{ t.result or '<span style="color:var(--text-3);">Awaiting</span>'|safe }}</td>
+            <td>{% if t.status == 'Completed' %}<span class="badge badge-completed">Completed</span>{% elif t.status == 'Under Process' %}<span class="badge badge-process">Under Process</span>{% else %}<span class="badge badge-pending">Pending</span>{% endif %}</td>
+          </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<div class="empty-state"><i class="bi bi-clipboard-x"></i><p>No lab tests found</p></div>{% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

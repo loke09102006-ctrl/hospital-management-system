@@ -1,0 +1,107 @@
+{% extends "base.html" %}
+{% block title %}Patients – MediCore{% endblock %}
+{% block page_title %}Patient Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h5>Patients</h5>
+    <p>Manage and view all registered patients</p>
+  </div>
+  <div style="display:flex;gap:10px;align-items:center;">
+    <form method="get" class="d-flex gap-2">
+      <div class="search-wrap">
+        <i class="bi bi-search"></i>
+        <input type="text" name="search" value="{{ search }}" class="form-control form-control-sm" placeholder="Search patients..." style="width:210px;">
+      </div>
+      <button type="submit" class="btn btn-sm btn-outline-primary">Search</button>
+      {% if search %}<a href="{{ url_for('patients') }}" class="btn btn-sm btn-outline-secondary">Clear</a>{% endif %}
+    </form>
+    {% if current_user.role in ['admin','receptionist'] %}
+    <button class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#patientModal">
+      <i class="bi bi-person-plus me-1"></i>Add Patient
+    </button>
+    {% endif %}
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="card-icon" style="background:rgba(29,78,216,0.1);color:#1d4ed8;"><i class="bi bi-person-heart"></i></div>
+      All Patients{% if search %} — "{{ search }}"{% endif %}
+    </div>
+    <span style="font-size:0.8rem;color:var(--text-3);">{{ patients|length }} record{{ 's' if patients|length != 1 }}</span>
+  </div>
+  <div class="table-wrap">
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>ID</th><th>Name</th><th>Age</th><th>Gender</th><th>Blood</th><th>Phone</th><th>Department</th><th>Doctor</th><th>Admitted</th><th>Status</th>{% if current_user.role == 'admin' %}<th></th>{% endif %}</tr></thead>
+        <tbody>
+        {% for p in patients %}
+        <tr>
+          <td><code>{{ p.id }}</code></td>
+          <td style="font-weight:600;">{{ p.name }}</td>
+          <td>{{ p.age or '–' }}</td>
+          <td>{{ p.gender or '–' }}</td>
+          <td><span class="badge" style="background:rgba(220,38,38,0.1);color:#dc2626;">{{ p.blood_group or '–' }}</span></td>
+          <td>{{ p.phone or '–' }}</td>
+          <td>{{ p.department or '–' }}</td>
+          <td>{{ p.doctor or '–' }}</td>
+          <td>{{ p.admitted_date or '–' }}</td>
+          <td>
+            {% if p.status == 'Admitted' %}<span class="badge badge-admitted">Admitted</span>
+            {% elif p.status == 'Discharged' %}<span class="badge badge-discharged">Discharged</span>
+            {% else %}<span class="badge badge-process">{{ p.status }}</span>{% endif %}
+          </td>
+          {% if current_user.role == 'admin' %}
+          <td>
+            <form method="post" action="{{ url_for('delete_patient', id=p.id) }}" onsubmit="return confirm('Delete patient {{ p.name }}?')">
+              <button class="btn btn-icon btn-outline-danger" style="width:28px;height:28px;"><i class="bi bi-trash" style="font-size:0.75rem;"></i></button>
+            </form>
+          </td>
+          {% endif %}
+        </tr>
+        {% endfor %}
+        {% if not patients %}
+        <tr><td colspan="11"><div class="empty-state"><i class="bi bi-person-slash"></i><p>No patients found.</p></div></td></tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+{% if current_user.role in ['admin','receptionist'] %}
+<div class="modal fade" id="patientModal" tabindex="-1">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h6 class="modal-title"><i class="bi bi-person-plus me-2" style="color:#2563eb;"></i>Register New Patient</h6>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <form method="post">
+        <div class="modal-body">
+          <div class="row g-3">
+            <div class="col-md-4"><label class="form-label">Patient ID *</label><input type="text" name="id" class="form-control" placeholder="P001" required></div>
+            <div class="col-md-8"><label class="form-label">Full Name *</label><input type="text" name="name" class="form-control" required></div>
+            <div class="col-md-3"><label class="form-label">Age</label><input type="number" name="age" class="form-control" min="0"></div>
+            <div class="col-md-3"><label class="form-label">Gender</label><select name="gender" class="form-select"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="col-md-3"><label class="form-label">Blood Group</label><select name="blood_group" class="form-select"><option value="">–</option><option>A+</option><option>A-</option><option>B+</option><option>B-</option><option>AB+</option><option>AB-</option><option>O+</option><option>O-</option></select></div>
+            <div class="col-md-3"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Department</label><select name="department" class="form-select"><option>General</option><option>Cardiology</option><option>Orthopedics</option><option>Neurology</option><option>Pediatrics</option><option>Oncology</option><option>Gynecology</option><option>Dermatology</option><option>ENT</option><option>ICU</option></select></div>
+            <div class="col-md-6"><label class="form-label">Assigned Doctor</label><input type="text" name="doctor" class="form-control" placeholder="Doctor name"></div>
+            <div class="col-md-6"><label class="form-label">Admission Date</label><input type="date" name="admitted_date" class="form-control"></div>
+            <div class="col-md-6"><label class="form-label">Status</label><select name="status" class="form-select"><option>Admitted</option><option>Outpatient</option><option>Discharged</option></select></div>
+            <div class="col-12"><label class="form-label">Address</label><input type="text" name="address" class="form-control"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-primary btn-sm"><i class="bi bi-save me-1"></i>Save Patient</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

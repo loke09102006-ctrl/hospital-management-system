@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Receptionist Dashboard – MediCore{% endblock %}
+{% block page_title %}Receptionist Dashboard{% endblock %}
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="stat-card bg-blue"><i class="bi bi-person-heart stat-icon"></i><p>Total Patients</p><h3>{{ patients|length }}</h3></div></div>
+  <div class="col-md-4"><div class="stat-card bg-green"><i class="bi bi-calendar-check stat-icon"></i><p>Today's Appointments</p><h3>{{ today_appts|length }}</h3></div></div>
+  <div class="col-md-4"><div class="stat-card bg-teal"><i class="bi bi-person-badge stat-icon"></i><p>Active Doctors</p><h3>{{ doctors_list|length }}</h3></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="card mb-3">
+      <div class="card-header"><div style="display:flex;align-items:center;gap:10px;"><div class="card-icon" style="background:rgba(21,128,61,0.1);color:#15803d;"><i class="bi bi-calendar-plus"></i></div>Quick Book Appointment</div></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('appointments') }}">
+          <div class="mb-2"><label class="form-label">Patient Name *</label><input type="text" name="patient" class="form-control form-control-sm" required></div>
+          <div class="mb-2"><label class="form-label">Doctor *</label><select name="doctor" class="form-select form-select-sm" required><option value="">Select Doctor</option>{% for d in doctors_list %}<option value="{{ d.name }}">{{ d.name }} – {{ d.specialization }}</option>{% endfor %}</select></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label">Date *</label><input type="date" name="date" class="form-control form-control-sm" required></div>
+            <div class="col-6"><label class="form-label">Time *</label><input type="time" name="time" class="form-control form-control-sm" required></div>
+          </div>
+          <div class="mb-3"><label class="form-label">Type</label><select name="type" class="form-select form-select-sm"><option>Consultation</option><option>Follow-up</option><option>Procedure</option><option>Emergency</option></select></div>
+          <button type="submit" class="btn btn-success btn-sm w-100"><i class="bi bi-calendar-plus me-1"></i>Book Appointment</button>
+        </form>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header"><div style="display:flex;align-items:center;gap:10px;"><div class="card-icon" style="background:rgba(29,78,216,0.1);color:#1d4ed8;"><i class="bi bi-person-plus"></i></div>Quick Register Patient</div></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('patients') }}">
+          <div class="row g-2 mb-2">
+            <div class="col-7"><label class="form-label">Patient ID *</label><input type="text" name="id" class="form-control form-control-sm" placeholder="P001" required></div>
+            <div class="col-5"><label class="form-label">Age</label><input type="number" name="age" class="form-control form-control-sm"></div>
+          </div>
+          <div class="mb-2"><label class="form-label">Full Name *</label><input type="text" name="name" class="form-control form-control-sm" required></div>
+          <div class="row g-2 mb-2">
+            <div class="col-6"><label class="form-label">Gender</label><select name="gender" class="form-select form-select-sm"><option>Male</option><option>Female</option><option>Other</option></select></div>
+            <div class="col-6"><label class="form-label">Phone</label><input type="text" name="phone" class="form-control form-control-sm"></div>
+          </div>
+          <div class="mb-3"><label class="form-label">Doctor</label><select name="doctor" class="form-select form-select-sm"><option value="">-- Assign Doctor --</option>{% for d in doctors_list %}<option value="{{ d.name }}">{{ d.name }}</option>{% endfor %}</select></div>
+          <input type="hidden" name="department" value="General">
+          <button type="submit" class="btn btn-primary btn-sm w-100"><i class="bi bi-person-plus me-1"></i>Register Patient</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="card mb-3">
+      <div class="card-header"><div style="display:flex;align-items:center;gap:10px;"><div class="card-icon" style="background:rgba(29,78,216,0.1);color:#1d4ed8;"><i class="bi bi-calendar-day"></i></div>Today's Schedule</div></div>
+      <div class="table-wrap">
+        {% if today_appts %}
+        <div class="table-responsive"><table class="table">
+          <thead><tr><th>Patient</th><th>Doctor</th><th>Time</th><th>Type</th><th>Status</th><th></th></tr></thead>
+          <tbody>{% for a in today_appts %}<tr>
+            <td style="font-weight:600;">{{ a.patient }}</td><td>{{ a.doctor }}</td><td>{{ a.time }}</td><td><span style="font-size:0.8rem;">{{ a.type }}</span></td>
+            <td>{% if a.status == 'Scheduled' %}<span class="badge badge-scheduled">Scheduled</span>{% elif a.status == 'Completed' %}<span class="badge badge-completed">Completed</span>{% else %}<span class="badge badge-cancelled">{{ a.status }}</span>{% endif %}</td>
+            <td>{% if a.status == 'Scheduled' %}<form method="post" action="{{ url_for('cancel_appointment', id=a.id) }}"><button class="btn btn-icon btn-outline-danger" style="width:26px;height:26px;"><i class="bi bi-x" style="font-size:0.7rem;"></i></button></form>{% endif %}</td>
+          </tr>{% endfor %}</tbody>
+        </table></div>
+        {% else %}<div class="empty-state"><i class="bi bi-calendar2"></i><p>No appointments today</p></div>{% endif %}
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-header">
+        <div style="display:flex;align-items:center;gap:10px;"><div class="card-icon" style="background:rgba(8,145,178,0.1);color:#0891b2;"><i class="bi bi-person-heart"></i></div>Recent Patients</div>
+        <a href="{{ url_for('patients') }}" class="btn btn-sm btn-outline-primary" style="font-size:0.75rem;padding:4px 10px;">View All</a>
+      </div>
+      <div class="table-wrap">
+        <div class="table-responsive"><table class="table">
+          <thead><tr><th>ID</th><th>Name</th><th>Doctor</th><th>Admitted</th><th>Status</th></tr></thead>
+          <tbody>{% for p in patients[:10] %}<tr>
+            <td><code>{{ p.id }}</code></td><td style="font-weight:600;">{{ p.name }}</td><td>{{ p.doctor or '–' }}</td><td>{{ p.admitted_date }}</td>
+            <td>{% if p.status == 'Admitted' %}<span class="badge badge-admitted">Admitted</span>{% elif p.status == 'Discharged' %}<span class="badge badge-discharged">Discharged</span>{% else %}<span class="badge badge-process">{{ p.status }}</span>{% endif %}</td>
+          </tr>{% endfor %}</tbody>
+        </table></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

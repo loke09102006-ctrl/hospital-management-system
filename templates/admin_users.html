@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}User Management – MediCore{% endblock %}
+{% block page_title %}User Management{% endblock %}
+{% block content %}
+<div class="page-header">
+  <div class="page-header-left">
+    <h5>User Management</h5>
+    <p>Manage system staff accounts and roles</p>
+  </div>
+  <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">
+    <i class="bi bi-person-plus me-1"></i>Add New User
+  </a>
+</div>
+
+<div class="card">
+  <div class="card-header">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div class="card-icon" style="background:rgba(109,40,217,0.1);color:#6d28d9;"><i class="bi bi-people"></i></div>
+      All System Users
+    </div>
+    <span style="font-size:0.8rem;color:var(--text-3);">{{ users|length }} accounts</span>
+  </div>
+  <div class="table-wrap">
+    <div class="table-responsive">
+      <table class="table">
+        <thead><tr><th>#</th><th>Full Name</th><th>Username</th><th>Role</th><th>Department</th><th>Email</th><th>Created</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for u in users %}
+        <tr>
+          <td style="color:var(--text-3);">{{ u.id }}</td>
+          <td style="font-weight:600;">{{ u.full_name or '–' }}</td>
+          <td><code>{{ u.username }}</code></td>
+          <td><span class="role-badge-pill rb-{{ u.role }}">{{ u.role }}</span></td>
+          <td>{{ u.department or '–' }}</td>
+          <td style="font-size:0.82rem;color:var(--text-2);">{{ u.email or '–' }}</td>
+          <td style="font-size:0.78rem;color:var(--text-3);">{{ (u.created_at or '')[:10] }}</td>
+          <td>
+            {% if u.status == 'Active' %}<span class="badge badge-completed">Active</span>
+            {% else %}<span class="badge badge-cancelled">Inactive</span>{% endif %}
+          </td>
+          <td>
+            <div class="d-flex gap-1">
+              <form method="post" action="{{ url_for('toggle_user', uid=u.id) }}" class="d-inline">
+                <button class="btn btn-icon {% if u.status=='Active' %}btn-outline-warning{% else %}btn-outline-success{% endif %}" style="width:28px;height:28px;" title="{{ 'Deactivate' if u.status=='Active' else 'Activate' }}">
+                  <i class="bi bi-{% if u.status=='Active' %}pause{% else %}play{% endif %}" style="font-size:0.7rem;"></i>
+                </button>
+              </form>
+              {% if u.id != current_user.id %}
+              <form method="post" action="{{ url_for('delete_user', uid=u.id) }}" class="d-inline" onsubmit="return confirm('Delete user {{ u.username }}?')">
+                <button class="btn btn-icon btn-outline-danger" style="width:28px;height:28px;" title="Delete">
+                  <i class="bi bi-trash" style="font-size:0.7rem;"></i>
+                </button>
+              </form>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

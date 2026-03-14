@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login – MediCore HMS</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0a1628;
+      --blue-deep: #0d2247;
+      --blue-mid: #1a3a6e;
+      --accent: #3b7eff;
+      --accent-glow: rgba(59,126,255,0.35);
+      --accent-light: #5b93ff;
+      --teal: #06b6c8;
+      --white: #ffffff;
+      --slate: #94a3b8;
+      --card-bg: rgba(255,255,255,0.035);
+      --border: rgba(255,255,255,0.1);
+    }
+
+    body {
+      background: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'DM Sans', sans-serif;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Animated mesh background */
+    .bg-mesh {
+      position: fixed; inset: 0; z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 10%, rgba(59,126,255,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 80%, rgba(6,182,200,0.14) 0%, transparent 55%),
+        radial-gradient(ellipse 50% 70% at 60% 30%, rgba(13,34,71,0.8) 0%, transparent 70%),
+        linear-gradient(160deg, #0a1628 0%, #0d1f3c 50%, #0a1628 100%);
+    }
+
+    /* Floating orbs */
+    .orb {
+      position: fixed; border-radius: 50%; filter: blur(80px); pointer-events: none; z-index: 0;
+      animation: orb-float 8s ease-in-out infinite alternate;
+    }
+    .orb-1 { width: 400px; height: 400px; top: -100px; left: -100px; background: rgba(59,126,255,0.12); animation-delay: 0s; }
+    .orb-2 { width: 300px; height: 300px; bottom: -80px; right: -80px; background: rgba(6,182,200,0.1); animation-delay: 3s; }
+    .orb-3 { width: 200px; height: 200px; top: 40%; left: 60%; background: rgba(91,147,255,0.08); animation-delay: 1.5s; }
+    @keyframes orb-float { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(30px, -20px) scale(1.05); } }
+
+    /* Grid lines decoration */
+    .grid-lines {
+      position: fixed; inset: 0; z-index: 0; opacity: 0.03;
+      background-image: linear-gradient(rgba(255,255,255,0.8) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(255,255,255,0.8) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .login-wrapper {
+      position: relative; z-index: 10;
+      display: flex; align-items: stretch;
+      width: 100%; max-width: 860px;
+      margin: 20px;
+      border-radius: 28px;
+      overflow: hidden;
+      box-shadow: 0 40px 120px rgba(0,0,0,0.7), 0 0 0 1px var(--border);
+      animation: card-in 0.6s cubic-bezier(0.16,1,0.3,1) both;
+    }
+    @keyframes card-in { from { opacity:0; transform: translateY(24px) scale(0.97); } to { opacity:1; transform: none; } }
+
+    /* Left panel */
+    .panel-left {
+      flex: 0 0 300px;
+      background: linear-gradient(145deg, #0d2247 0%, #0a1a38 100%);
+      border-right: 1px solid var(--border);
+      padding: 48px 36px;
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; overflow: hidden;
+    }
+    .panel-left::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 30% 20%, rgba(59,126,255,0.2) 0%, transparent 60%);
+    }
+    .panel-left-content { position: relative; z-index: 1; }
+
+    .logo-wrap { display: flex; align-items: center; gap: 14px; margin-bottom: 48px; }
+    .logo-hex {
+      width: 52px; height: 52px;
+      background: linear-gradient(135deg, var(--accent), var(--teal));
+      border-radius: 14px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; color: #fff;
+      box-shadow: 0 8px 24px var(--accent-glow);
+      flex-shrink: 0;
+    }
+    .logo-text { font-family: 'Syne', sans-serif; }
+    .logo-text .name { font-size: 1.3rem; font-weight: 800; color: #fff; line-height: 1; }
+    .logo-text .tagline { font-size: 0.72rem; color: var(--slate); letter-spacing: 0.5px; margin-top: 2px; }
+
+    .panel-headline { font-family: 'Syne', sans-serif; font-size: 1.55rem; font-weight: 700; color: #fff; line-height: 1.3; margin-bottom: 16px; }
+    .panel-headline span { color: var(--accent-light); }
+    .panel-sub { font-size: 0.83rem; color: var(--slate); line-height: 1.6; }
+
+    .feature-list { margin-top: 32px; display: flex; flex-direction: column; gap: 12px; }
+    .feature-item { display: flex; align-items: center; gap: 10px; font-size: 0.8rem; color: #8ba5cc; }
+    .feature-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+
+    .panel-footer { font-size: 0.72rem; color: rgba(148,163,184,0.5); position: relative; z-index: 1; }
+
+    /* Right panel - form */
+    .panel-right {
+      flex: 1;
+      background: rgba(15,25,50,0.97);
+      padding: 48px 44px;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+
+    .form-header { margin-bottom: 36px; }
+    .form-header h2 { font-family: 'Syne', sans-serif; font-size: 1.7rem; font-weight: 700; color: #fff; margin-bottom: 6px; }
+    .form-header p { font-size: 0.85rem; color: var(--slate); }
+
+    .field-group { margin-bottom: 20px; }
+    .field-label { font-size: 0.78rem; font-weight: 600; color: #8ba5cc; letter-spacing: 0.5px; text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .field-wrap { position: relative; }
+    .field-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--slate); font-size: 0.95rem; pointer-events: none; transition: color 0.2s; }
+    .field-input {
+      width: 100%; padding: 13px 14px 13px 42px;
+      background: rgba(255,255,255,0.05);
+      border: 1.5px solid rgba(255,255,255,0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-family: 'DM Sans', sans-serif; font-size: 0.9rem;
+      transition: all 0.2s;
+      outline: none;
+    }
+    .field-input::placeholder { color: rgba(148,163,184,0.5); }
+    .field-input:focus { border-color: var(--accent); background: rgba(59,126,255,0.08); box-shadow: 0 0 0 3px rgba(59,126,255,0.15); }
+    .field-input:focus + .field-icon, .field-wrap:focus-within .field-icon { color: var(--accent-light); }
+
+    .btn-signin {
+      width: 100%; padding: 14px;
+      background: linear-gradient(135deg, #1a56e8, var(--accent));
+      border: none; border-radius: 12px;
+      color: #fff; font-family: 'Syne', sans-serif; font-size: 0.95rem; font-weight: 700;
+      cursor: pointer; transition: all 0.25s;
+      display: flex; align-items: center; justify-content: center; gap: 8px;
+      box-shadow: 0 4px 20px rgba(26,86,232,0.4);
+      letter-spacing: 0.3px;
+      margin-top: 8px;
+    }
+    .btn-signin:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(59,126,255,0.5); filter: brightness(1.05); }
+    .btn-signin:active { transform: translateY(0); }
+
+    .admin-hint {
+      margin-top: 24px; padding: 14px 16px;
+      background: rgba(59,126,255,0.08);
+      border: 1px solid rgba(59,126,255,0.2);
+      border-radius: 10px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .admin-hint i { color: var(--accent-light); font-size: 1rem; flex-shrink: 0; }
+    .admin-hint-text { font-size: 0.78rem; color: #8ba5cc; }
+    .admin-hint-text strong { color: var(--accent-light); }
+
+    .alert-custom {
+      padding: 12px 16px; border-radius: 10px; margin-bottom: 20px;
+      font-size: 0.84rem; display: flex; align-items: center; gap: 8px;
+    }
+    .alert-danger { background: rgba(220,38,38,0.12); border: 1px solid rgba(220,38,38,0.25); color: #fca5a5; }
+    .alert-success { background: rgba(5,150,105,0.12); border: 1px solid rgba(5,150,105,0.25); color: #6ee7b7; }
+    .alert-warning { background: rgba(217,119,6,0.12); border: 1px solid rgba(217,119,6,0.25); color: #fcd34d; }
+    .alert-info { background: rgba(59,126,255,0.12); border: 1px solid rgba(59,126,255,0.25); color: #93c5fd; }
+
+    @media (max-width: 680px) {
+      .panel-left { display: none; }
+      .panel-right { padding: 36px 28px; }
+      .login-wrapper { max-width: 420px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-mesh"></div>
+  <div class="grid-lines"></div>
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="login-wrapper">
+    <!-- Left branding panel -->
+    <div class="panel-left">
+      <div class="panel-left-content">
+        <div class="logo-wrap">
+          <div class="logo-hex"><i class="bi bi-hospital-fill"></i></div>
+          <div class="logo-text">
+            <div class="name">MediCore</div>
+            <div class="tagline">HOSPITAL MANAGEMENT SYSTEM</div>
+          </div>
+        </div>
+        <div class="panel-headline">Smart Healthcare <span>Management</span> Platform</div>
+        <div class="panel-sub">A unified system for managing patients, doctors, labs, pharmacy and more — all in one place.</div>
+        <div class="feature-list">
+          <div class="feature-item"><span class="feature-dot"></span>Patient Records & Appointments</div>
+          <div class="feature-item"><span class="feature-dot"></span>Laboratory & Pharmacy</div>
+          <div class="feature-item"><span class="feature-dot"></span>Billing & Emergency Care</div>
+          <div class="feature-item"><span class="feature-dot"></span>Role-Based Access Control</div>
+        </div>
+      </div>
+      <div class="panel-footer">© 2025 MediCore HMS. All rights reserved.</div>
+    </div>
+
+    <!-- Right form panel -->
+    <div class="panel-right">
+      <div class="form-header">
+        <h2>Welcome back</h2>
+        <p>Sign in to your MediCore account to continue</p>
+      </div>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, msg in messages %}
+            <div class="alert-custom alert-{{ category }}">
+              <i class="bi bi-info-circle"></i>{{ msg }}
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+
+      <form method="post">
+        <div class="field-group">
+          <label class="field-label">Username</label>
+          <div class="field-wrap">
+            <input type="text" name="username" class="field-input" placeholder="Enter your username" required autofocus>
+            <i class="bi bi-person field-icon"></i>
+          </div>
+        </div>
+        <div class="field-group">
+          <label class="field-label">Password</label>
+          <div class="field-wrap">
+            <input type="password" name="password" class="field-input" placeholder="Enter your password" required>
+            <i class="bi bi-lock field-icon"></i>
+          </div>
+        </div>
+        <button type="submit" class="btn-signin">
+          <i class="bi bi-box-arrow-in-right"></i> Sign In to MediCore
+        </button>
+      </form>
+
+      <div class="admin-hint">
+        <i class="bi bi-shield-lock-fill"></i>
+        <div class="admin-hint-text">
+          <strong>Default Admin
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>
