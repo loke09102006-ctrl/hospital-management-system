@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # MediCore HMS – Hospital Management System
 
 ## Quick Start
@@ -35,3 +36,6 @@ Select your role and fill in details. Admin can manage all users at /admin/users
 ## Database
 SQLite database (`hospital.db`) is auto-created on first run.
 Delete `hospital.db` to reset all data.
+=======
+# hospital-management-system
+>>>>>>> f5b7b9ad3c1b9657a286d69cc25e01e13b388aaf
